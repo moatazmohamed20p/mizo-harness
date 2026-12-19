@@ -9,6 +9,7 @@ import kotlinx.serialization.json.*
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 
 internal data class TelegramBotIdentity(val id: Long, val username: String)
 internal data class TelegramAccount(val userId: Long, val chatId: Long, val name: String)
@@ -38,6 +39,8 @@ internal interface TelegramBotApi {
     suspend fun getMe(): TelegramBotIdentity
     suspend fun getUpdates(offset: Long): List<TelegramUpdate>
     suspend fun sendMessage(chatId: Long, text: String)
+    /** Send a local file (APK, zip, report…) to the paired chat. 50MB bot limit. */
+    suspend fun sendDocument(chatId: Long, file: java.io.File, caption: String? = null) { }
     suspend fun publish(chatId: Long, text: String, buttons: List<List<TelegramButton>> = emptyList()): Long {
         sendMessage(chatId, text)
         return 0
@@ -84,6 +87,18 @@ internal class TelegramBotClient(
         call("sendMessage", buildJsonObject { put("chat_id", chatId); put("text", text) })
     }
 
+    override suspend fun sendDocument(chatId: Long, file: java.io.File, caption: String?) {
+        require(file.isFile) { "File not found: ${file.name}" }
+        require(file.length() in 1..50L * 1024 * 1024) { "Telegram bots can send files up to 50MB" }
+        val body = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("chat_id", chatId.toString())
+            .apply { if (!caption.isNullOrBlank()) addFormDataPart("caption", caption.take(1024)) }
+            .addFormDataPart("document", file.name,
+                file.asRequestBody("application/octet-stream".toMediaType()))
+            .build()
+        call("sendDocument", body)
+    }
+
     override suspend fun publish(chatId: Long, text: String, buttons: List<List<TelegramButton>>): Long {
         val message = call("sendMessage", messagePayload(chatId, text, buttons)) as? JsonObject
             ?: throw TelegramSetupException(TelegramSetupProblem.RESPONSE, deliveryUncertain = true)
@@ -125,9 +140,12 @@ internal class TelegramBotClient(
         }) })
     }
 
-    private suspend fun call(method: String, payload: JsonObject): JsonElement = suspendCancellableCoroutine { continuation ->
+    private suspend fun call(method: String, payload: JsonObject): JsonElement =
+        call(method, payload.toString().toRequestBody("application/json".toMediaType()))
+
+    private suspend fun call(method: String, body: RequestBody): JsonElement = suspendCancellableCoroutine { continuation ->
         val request = Request.Builder().url("$baseUrl/bot$token/$method")
-            .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
+            .post(body).build()
         val call = client.newCall(request)
         continuation.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {

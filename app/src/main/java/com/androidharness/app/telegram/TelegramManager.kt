@@ -56,6 +56,14 @@ internal class TelegramManager(
         catch (e: Exception) { if (wasEnabled) setup.setEnabled(true); throw e }
         finally { if (setup.state.value.enabled) startService() else stopService() }
     }
+    /** Send any file the app created (APK, zip, report) to the paired owner chat. */
+    suspend fun sendFile(file: File, caption: String? = null) {
+        val connection = setup.gatewayConnection()
+            ?: throw TelegramSetupException(TelegramSetupProblem.NOT_PAIRED)
+        api(connection.token).sendDocument(
+            requireNotNull(connection.ownerChatId), file,
+            caption ?: "Mizo Harness: ${file.name}")
+    }
     suspend fun selectDestination(projectId: String, sessionId: String?) = edits.withLock {
         idle()
         val target = bridge.target(projectId, sessionId, setup.state.value.mode)
