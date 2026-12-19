@@ -1,0 +1,31 @@
+name: Mizo Harness build
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main, mizo-harness]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install pinned NDK
+        run: "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager --install 'ndk;27.2.12479018'"
+      - name: Install Vulkan shader compiler
+        run: sudo apt-get update && sudo apt-get install -y glslc
+      - name: Unit tests (providers)
+        run: ./gradlew :app:testDebugUnitTest --tests "*ProviderBrandsTest*" --no-daemon --stacktrace
+      - name: Build release APK (debug-signed)
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mizo-harness-apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/gpuRuntime/release/*.gz
