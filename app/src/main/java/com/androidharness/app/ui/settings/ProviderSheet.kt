@@ -111,6 +111,28 @@ internal val ProviderBrands: List<ProviderBrand?> = listOf(
     ProviderBrand("DeepSeek", ProviderType.OPENAI_COMPAT, "https://api.deepseek.com/v1", true, "deepseek-v4-flash"),
     ProviderBrand("Together", ProviderType.OPENAI_COMPAT, "https://api.together.xyz/v1", true),
     ProviderBrand("Mistral", ProviderType.OPENAI_COMPAT, "https://api.mistral.ai/v1", true),
+    // Every well-known OpenAI-compatible gateway/lab, so any key the user
+    // already owns works in one tap. Base URLs verified against provider
+    // docs 2026-12-19; models load live from each provider's /models.
+    ProviderBrand("xAI (Grok)", ProviderType.OPENAI_COMPAT, "https://api.x.ai/v1", true),
+    ProviderBrand("Fireworks", ProviderType.OPENAI_COMPAT, "https://api.fireworks.ai/inference/v1", true,
+        "accounts/fireworks/models/glm-5p3-flash"),
+    ProviderBrand("Cerebras", ProviderType.OPENAI_COMPAT, "https://api.cerebras.ai/v1", true),
+    ProviderBrand("SambaNova", ProviderType.OPENAI_COMPAT, "https://api.sambanova.ai/v1", true),
+    ProviderBrand("NVIDIA NIM", ProviderType.OPENAI_COMPAT, "https://integrate.api.nvidia.com/v1", true),
+    // Perplexity serves /chat/completions at the host root (no /v1 prefix).
+    ProviderBrand("Perplexity", ProviderType.OPENAI_COMPAT, "https://api.perplexity.ai", true, "sonar"),
+    ProviderBrand("Cohere", ProviderType.OPENAI_COMPAT, "https://api.cohere.com/compatibility/v1", true),
+    ProviderBrand("Hugging Face", ProviderType.OPENAI_COMPAT, "https://router.huggingface.co/v1", true,
+        "openai/gpt-oss-120b:fastest"),
+    ProviderBrand("Kimi (Moonshot)", ProviderType.OPENAI_COMPAT, "https://api.moonshot.ai/v1", true),
+    // GLM's OpenAI-style path is /api/paas/v4, not /v1.
+    ProviderBrand("GLM (Z.ai)", ProviderType.OPENAI_COMPAT, "https://api.z.ai/api/paas/v4", true, "glm-5.3-flash"),
+    ProviderBrand("Qwen (DashScope)", ProviderType.OPENAI_COMPAT,
+        "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", true),
+    ProviderBrand("MiniMax", ProviderType.OPENAI_COMPAT, "https://api.minimax.io/v1", true, "MiniMax-M3.1-Flash"),
+    ProviderBrand("SiliconFlow", ProviderType.OPENAI_COMPAT, "https://api.siliconflow.com/v1", true),
+    ProviderBrand("DeepInfra", ProviderType.OPENAI_COMPAT, "https://api.deepinfra.com/v1/openai", true),
     ProviderBrand("Ollama", ProviderType.OPENAI_COMPAT, "http://127.0.0.1:11434/v1", false),
     ProviderBrand("LM Studio", ProviderType.OPENAI_COMPAT, "http://127.0.0.1:1234/v1", false),
     // Custom endpoints get their own tile that reveals the advanced fields.

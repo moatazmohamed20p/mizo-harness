@@ -116,10 +116,20 @@ object ModelsDev {
             "openrouter.ai", "api.anthropic.com", "generativelanguage.googleapis.com",
             "api.openai.com", "api.groq.com", "api.deepseek.com", "api.together.xyz",
             "api.mistral.ai", "127.0.0.1",
+            // Curated presets added in Mizo Harness; keep the fetched
+            // directory from duplicating them.
+            "api.a2agent.me", "api.kitani.ai", "api.x.ai", "api.fireworks.ai",
+            "api.cerebras.ai", "api.sambanova.ai", "integrate.api.nvidia.com",
+            "api.perplexity.ai", "api.cohere.com", "router.huggingface.co",
+            "api.moonshot.ai", "api.z.ai", "dashscope-intl.aliyuncs.com",
+            "api.minimax.io", "api.siliconflow.com", "api.deepinfra.com",
         )
         val curatedIds = setOf(
             "openrouter", "anthropic", "google", "openai", "groq",
             "deepseek", "togetherai", "mistral",
+            "xai", "fireworks-ai", "cerebras", "sambanova", "nvidia",
+            "perplexity", "cohere", "huggingface", "moonshotai", "zai",
+            "alibaba", "minimax", "siliconflow", "deepinfra",
         )
         return all.filter { info ->
             protocolFor(info.npm) != null &&

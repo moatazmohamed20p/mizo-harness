@@ -26,9 +26,25 @@ class ProviderBrandsTest {
     }
 
     @Test fun openAiCompatibleBrandsStoreACompleteV1BaseUrl() {
-        brands.filter { it.type == ProviderType.OPENAI_COMPAT }.forEach {
+        // Providers whose documented OpenAI-style base has no /v1 suffix:
+        // Perplexity (host root), GLM (/api/paas/v4), DeepInfra (/v1/openai).
+        val exceptions = setOf("Perplexity", "GLM (Z.ai)", "DeepInfra")
+        brands.filter { it.type == ProviderType.OPENAI_COMPAT && it.label !in exceptions }.forEach {
             assertTrue("${it.label} must end at /v1", it.baseUrl.trimEnd('/').endsWith("/v1"))
         }
+    }
+
+    @Test fun allWellKnownProvidersHavePresets() {
+        val labels = brands.map { it.label }.toSet()
+        listOf(
+            "OpenAI", "Anthropic", "Gemini", "OpenRouter", "DeepSeek", "Groq",
+            "Together", "Fireworks", "Mistral", "xAI (Grok)", "Perplexity",
+            "Cohere", "Hugging Face", "NVIDIA NIM", "Cerebras", "SambaNova",
+            "Kimi (Moonshot)", "GLM (Z.ai)", "Qwen (DashScope)", "MiniMax",
+            "A2Agent", "Kitani", "Ollama", "LM Studio",
+        ).forEach { assertTrue("missing preset: $it", it in labels) }
+        // No two presets may point at the same endpoint.
+        assertEquals(brands.size, brands.map { it.type to it.baseUrl.lowercase() }.distinct().size)
     }
 
     @Test fun curatedBrandsStayListableDespiteTheFetchedDirectory() {
